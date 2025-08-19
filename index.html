@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seu Restaurante — Cardápio</title>
+  <meta name="description" content="Cardápio digital do restaurante. Visualize lanches, porções, bebidas e sobremesas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --card: #121212;
+      --text: #f6f6f6;
+      --muted: #bdbdbd;
+      --yellow: #ffd000; /* acento principal */
+      --yellow-strong: #ffb800;
+      --border: #1f1f1f;
+      --maxw: 1200px;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* Layout base */
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(180%) blur(8px);
+      background: rgba(11,11,11,.7);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--yellow), var(--yellow-strong));
+      box-shadow: 0 0 0 3px #000 inset, 0 0 25px rgba(255,208,0,.35);
+      display: grid; place-items: center; font-weight: 800; color: #000;
+    }
+    .brand-name { font-weight: 800; letter-spacing: .5px; }
+    .chip { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 12px; }
+    .chip .dot { width:8px; height:8px; border-radius:50%; background: #18c15a; box-shadow: 0 0 10px #18c15a; }
+
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links a { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted); font-weight: 600; font-size: 14px; }
+    .nav-links a:hover, .nav-links a:focus { outline: none; border-color: var(--yellow); color: var(--text); box-shadow: 0 0 0 3px rgba(255,208,0,.12); }
+
+    /* Hero */
+    .hero { padding: 28px 0 18px; border-bottom: 1px dashed var(--border); }
+    .hero-inner { display: grid; gap: 16px; align-items: center; grid-template-columns: 1fr; }
+    .title { font-size: clamp(24px, 3vw, 44px); line-height: 1.15; margin: 0; font-weight: 800; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); }
+    .highlight { color: var(--yellow); }
+
+    /* Seções */
+    section { scroll-margin-top: 84px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 0 10px; }
+    .section-title { font-size: 22px; font-weight: 800; }
+    .section-desc { color: var(--muted); font-size: 14px; }
+
+    /* Grid de cards */
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card { background: linear-gradient(180deg, #131313, #101010); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .card-media { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .card:hover .card-media img { transform: scale(1.05); }
+    .price { position: absolute; right: 10px; top: 10px; background: var(--yellow); color: #161616; font-weight: 800; padding: 6px 10px; border-radius: 999px; box-shadow: 0 8px 20px rgba(255,208,0,.35); }
+    .badge { position: absolute; left: 10px; top: 10px; background: #111; color: var(--yellow); border: 1px solid var(--yellow); font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .card-body { padding: 14px; display: grid; gap: 8px; }
+    .card-title { font-weight: 800; margin: 0; }
+    .card-text { color: var(--muted); font-size: 14px; margin: 0; }
+
+    /* details/summary para ingredientes */
+    details { border-top: 1px dashed var(--border); padding-top: 8px; }
+    summary { cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none }
+    summary span { display: inline-flex; align-items: center; gap: 8px; color: var(--yellow); font-weight: 700; }
+
+    /* Footer */
+    footer { margin-top: 36px; border-top: 1px solid var(--border); background: #0f0f0f; }
+    .footer-inner { display: grid; gap: 20px; grid-template-columns: 1fr; padding: 24px 0; }
+    .footer-col h4 { margin: 0 0 8px; font-size: 16px; color: var(--yellow); }
+    .footer-col p, .footer-col a { color: var(--muted); font-size: 14px; }
+    .credit { border-top: 1px dashed var(--border); color: var(--muted); font-size: 12px; padding: 12px 0 18px; text-align: center; }
+
+    /* Botões utilitários */
+    .btn-primary { background: var(--yellow); color: #111; border: 0; padding: 10px 14px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+    .btn-primary:hover { filter: brightness(0.95); }
+
+    .back-to-top { position: fixed; right: 16px; bottom: 16px; padding: 10px 12px; border-radius: 999px; background: var(--yellow); color:#111; font-weight: 800; border: 0; cursor: pointer; box-shadow: var(--shadow); }
+
+    /* Responsividade */
+    @media (min-width: 820px) {
+      .hero-inner { grid-template-columns: 1.2fr .8fr; }
+      .footer-inner { grid-template-columns: 1.2fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar / Navegação -->
+  <header class="topbar">
+    <div class="container nav" role="navigation" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">SR</div>
+        <div>
+          <div class="brand-name">Seu Restaurante</div>
+          <div class="chip" aria-label="Status aberto"><span class="dot"></span> Aberto agora</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#hamburgueres">Hambúrgueres</a>
+        <a href="#combos">Combos</a>
+        <a href="#porcoes">Porções</a>
+        <a href="#bebidas">Bebidas</a>
+        <a href="#sobremesas">Sobremesas</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <h1 class="title">Cardápio <span class="highlight">digital</span> — tema preto e amarelo</h1>
+        <p class="subtitle">Navegue pelas categorias e conheça nossas opções. Este site é apenas para <strong>visualização</strong> do cardápio (sem pedidos online).</p>
+      </div>
+      <div aria-hidden="true" style="border-radius: 20px; border:1px solid var(--border); overflow:hidden; box-shadow: var(--shadow);">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1200&auto=format&fit=crop" alt="Hambúrguer artesanal suculento" />
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- HAMBÚRGUERES -->
+    <section id="hamburgueres">
+      <div class="section-head">
+        <h2 class="section-title">Hambúrgueres</h2>
+        <p class="section-desc">Artesanais preparados na chapa, pão macio e ingredientes frescos.</p>
+      </div>
+      <div class="grid">
+        <!-- Card exemplo 1 -->
+        <article class="card">
+          <div class="card-media">
+            <span class="badge">Novo</span>
+            <img src="https://images.unsplash.com/photo-1551782450-17144c3a09d3?q=80&w=1400&auto=format&fit=crop" alt="Hambúrguer clássico com queijo" />
+            <span class="price">R$ 24,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Clássico Cheese</h3>
+            <p class="card-text">Pão brioche, blend 150g, queijo prato, alface, tomate e nossa maionese da casa.</p>
+            <details>
+              <summary><span>Ingredientes</span></summary>
+              <p class="card-text">Pão brioche, carne bovina, queijo prato, alface, tomate, maionese especial, sal e pimenta.</p>
+            </details>
+          </div>
+        </article>
+        <!-- Card exemplo 2 -->
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1550317138-10000687a72b?q=80&w=1400&auto=format&fit=crop" alt="Hambúrguer bacon" />
+            <span class="price">R$ 29,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Bacon Supreme</h3>
+            <p class="card-text">Blend 180g, queijo cheddar duplo, bacon crocante e molho barbecue.</p>
+            <details>
+              <summary><span>Ingredientes</span></summary>
+              <p class="card-text">Carne bovina, cheddar, bacon, barbecue, pão brioche, cebola roxa, picles.</p>
+            </details>
+          </div>
+        </article>
+        <!-- Card exemplo 3 -->
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?q=80&w=1400&auto=format&fit=crop" alt="Hambúrguer duplo" />
+            <span class="price">R$ 34,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Double Smash</h3>
+            <p class="card-text">Dois smash 80g, cheddar, cebola caramelizada e picles no pão da casa.</p>
+            <details>
+              <summary><span>Ingredientes</span></summary>
+              <p class="card-text">Smash burger, cheddar, cebola, picles, pão, molho especial.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMBOS -->
+    <section id="combos">
+      <div class="section-head">
+        <h2 class="section-title">Combos</h2>
+        <p class="section-desc">Monte o seu combo com bebida e acompanhamento.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1400&auto=format&fit=crop" alt="Combo hambúrguer com batata e refrigerante" />
+            <span class="price">R$ 39,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Combo Clássico</h3>
+            <p class="card-text">1 Clássico Cheese + Batata P + Refrigerante lata.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1495462911434-be47104d70fa?q=80&w=1400&auto=format&fit=crop" alt="Combo duplo" />
+            <span class="price">R$ 54,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Combo Família</h3>
+            <p class="card-text">2 lanches à escolha + Batata G + 2 Refrigerantes lata.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PORÇÕES -->
+    <section id="porcoes">
+      <div class="section-head">
+        <h2 class="section-title">Porções</h2>
+        <p class="section-desc">Clássicos para compartilhar.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=1400&auto=format&fit=crop" alt="Batatas fritas" />
+            <span class="price">R$ 19,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Batata Frita P</h3>
+            <p class="card-text">Crocantes por fora e macias por dentro. Acompanha sal temperado.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1610902212334-9615b38d99cd?q=80&w=1400&auto=format&fit=crop" alt="Anéis de cebola" />
+            <span class="price">R$ 22,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Onion Rings</h3>
+            <p class="card-text">Anéis de cebola empanados, crocância absurda.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BEBIDAS -->
+    <section id="bebidas">
+      <div class="section-head">
+        <h2 class="section-title">Bebidas</h2>
+        <p class="section-desc">Refrigerantes, sucos e água.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?q=80&w=1400&auto=format&fit=crop" alt="Refrigerante lata" />
+            <span class="price">R$ 6,00</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Refrigerante Lata</h3>
+            <p class="card-text">Coca-Cola, Guaraná, Fanta, Sprite (consultar sabores).</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?q=80&w=1400&auto=format&fit=crop" alt="Suco natural" />
+            <span class="price">R$ 9,00</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Suco Natural 300ml</h3>
+            <p class="card-text">Laranja, limão, abacaxi, maracujá (conforme disponibilidade).</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=1400&auto=format&fit=crop" alt="Água mineral" />
+            <span class="price">R$ 4,00</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Água Mineral</h3>
+            <p class="card-text">Com ou sem gás.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SOBREMESAS -->
+    <section id="sobremesas">
+      <div class="section-head">
+        <h2 class="section-title">Sobremesas</h2>
+        <p class="section-desc">Para fechar com chave de ouro.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1541782814450-1c0b86cb4d9b?q=80&w=1400&auto=format&fit=crop" alt="Milkshake de chocolate" />
+            <span class="price">R$ 16,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Milkshake Chocolate</h3>
+            <p class="card-text">Cremoso, feito com sorvete de chocolate e calda.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?q=80&w=1400&auto=format&fit=crop" alt="Brownie com sorvete" />
+            <span class="price">R$ 18,90</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Brownie com Sorvete</h3>
+            <p class="card-text">Chocolate intenso, casquinha crocante e bola de creme.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <h4>Sobre nós</h4>
+        <p>Hamburgueria artesanal com ingredientes selecionados e preparo na hora. Atendimento presencial e delivery por apps parceiros.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contato</h4>
+        <p>📍 Rua Exemplo, 123 — Centro<br/>📞 (11) 99999-0000<br/>📧 contato@seurestaurante.com</p>
+      </div>
+      <div class="footer-col">
+        <h4>Horários</h4>
+        <p>Seg–Qui: 18h às 23h<br/>Sex–Dom: 18h às 01h</p>
+      </div>
+    </div>
+    <div class="container credit">© <span id="year"></span> Seu Restaurante — Feito com ♥ em tema preto e amarelo.</div>
+  </footer>
+
+  <a href="#top" class="back-to-top" aria-label="Voltar ao topo">▲</a>
+
+  <script>
+    // Atualiza ano do rodapé automaticamente
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
